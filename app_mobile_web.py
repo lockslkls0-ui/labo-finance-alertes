@@ -59,7 +59,10 @@ class MobileHandler(http.server.BaseHTTPRequestHandler):
         <div class="g3" style="margin-top:8px;border-top:1px solid #30363d;padding-top:8px"><button class="b3" name="action" value="travailler">💼 Travailler</button><button class="b1" name="action" value="acheter">🟢 Acheter</button><button class="b4" name="action" value="vendre">🔴 Vendre</button>
         <input type="text" name="code" placeholder="Code bien"><button class="b2" name="action" value="bien">🏠 Acheter Bien</button></div></form></div>
         <div class="card"><pre>{sortie}</pre></div></body></html>"""
-        self.send_response(200); self.send_header("Content-type", "text/html; charset=utf-8"); self.end_headers(); try:
+        self.send_response(200)
+        self.send_header("Content-type", "text/html; charset=utf-8")
+        self.end_headers()
+        try:
             self.wfile.write(html.encode("utf-8"))
         except BrokenPipeError:
             pass

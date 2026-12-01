@@ -1,3 +1,4 @@
+import sys
 import os, glob, py_compile, subprocess, time
 
 ROOT = os.path.expanduser("~/labo_finance")
@@ -64,3 +65,5 @@ duree = round(time.time() - t0, 2)
 print("\n╔══════════════════════════════════════════════════════════════════════╗")
 print(f"║  🏆 BILAN ({ok + err} TESTS EN {duree}s) : ✔ VERT : {ok:<2} │ ✘ ROUGE : {err:<2}              ║")
 print("╚══════════════════════════════════════════════════════════════════════╝\n")
+
+sys.exit(1 if err > 0 else 0)
