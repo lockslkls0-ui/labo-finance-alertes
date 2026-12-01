@@ -19,6 +19,7 @@ var scan_list = ["TTE.PA", "MC.PA", "AIR.PA", "SAN.PA", "BNP.PA", "ERA.PA", "AAP
 var scan_idx = 0; var scan_res = ""
 
 func _ready():
+	http.use_threads = true
 	appliquer_theme_pc()
 	ecran2d.visible = false
 	panneau.visible = true
