@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import scrolledtext, simpledialog
+from tkinter import scrolledtext, simpledialog, messagebox
 import subprocess, os, json, threading
 
 ROOT = os.path.expanduser("~/labo_finance")
@@ -47,7 +47,37 @@ class LaboFinanceApp:
 
         self.zone = scrolledtext.ScrolledText(root, font=("Monospace", 10), bg="#161b22", fg="#e6edf3", insertbackground="white", padx=12, pady=12)
         self.zone.pack(fill="both", expand=True, padx=15, pady=10)
-        self.ecrire("✔ Labo Finance v1.1 Pro prêt.\nNouveautés : Watchlist personnalisable, Portefeuille Diversifié fictif et Export Rapport HTML.\n")
+        self.zone.bind("<Control-a>", self.tout_selectionner)
+        self.zone.bind("<Control-A>", self.tout_selectionner)
+        self.root.bind("<Control-f>", self.rechercher_texte)
+        self.root.bind("<Control-F>", self.rechercher_texte)
+
+        self.ecrire("✔ Labo Finance v1.1 Pro prêt (Ctrl+F pour rechercher dans les textes).\n")
+
+    def tout_selectionner(self, event=None):
+        self.zone.tag_add("sel", "1.0", "end")
+        return "break"
+
+    def rechercher_texte(self, event=None):
+        mot = simpledialog.askstring("Rechercher (Ctrl+F)", "Mot ou chiffre à chercher :")
+        self.zone.tag_remove("trouve", "1.0", "end")
+        if not mot:
+            return
+        pos = "1.0"
+        nb = 0
+        while True:
+            pos = self.zone.search(mot, pos, nocase=True, stopindex="end")
+            if not pos:
+                break
+            fin = f"{pos}+{len(mot)}c"
+            self.zone.tag_add("trouve", pos, fin)
+            if nb == 0:
+                self.zone.see(pos)
+            pos = fin
+            nb += 1
+        self.zone.tag_config("trouve", background="#d29922", foreground="#000000")
+        if nb == 0:
+            messagebox.showinfo("Recherche", f"Aucun résultat pour '{mot}'.")
 
     def creer_btn(self, parent, txt, col, cmd, r, c):
         b = tk.Button(parent, text=txt, bg=col, fg="white", font=("Sans", 9, "bold"), relief="flat", pady=6, command=cmd)
@@ -130,46 +160,24 @@ class LaboFinanceApp:
         with open(csv_p, encoding="utf-8") as f:
             self.ecrire(f.read())
 
-    def guide_express(self):
+    def lire_guide(self, cle):
         self.zone.delete("1.0", tk.END)
-        self.ecrire("""⚡ GUIDE EXPRESS — L'ESSENTIEL EN 4 POINTS SIMPLES
+        gp = f"{ROOT}/donnees/guides_pedagogiques.json"
+        if not os.path.exists(gp):
+            subprocess.run(["python3", f"{ROOT}/modules/generer_guides.py"])
+        data = json.load(open(gp, encoding="utf-8"))
+        self.ecrire(data.get(cle, "Guide introuvable."))
 
-1. ACHETER UNE ACTION = ACHETER UNE PART D'ENTREPRISE :
-   • Si l'entreprise gagne de l'argent et grandit, sa valeur monte. Si elle s'endette trop ou perd des clients, elle baisse.
-
-2. LA RÈGLE DES 2 FEUX VERTS :
-   • Feu 1 (Solidité) : L'entreprise a du cash et fait des bénéfices (bouton 1).
-   • Feu 2 (Prix raisonnable) : Le RSI est bas (< 35) ou proche du support (bouton 2 et 3).
-
-3. NE JAMAIS METTRE TOUS SES OEUFS DANS LE MÊME PANIER :
-• Teste le bouton '💼 5. Portefeuille Diversifié' pour voir comment répartir un capital fictif sur plusieurs secteurs réduit le risque global.
-4. RÔLE DE CETTE APPLICATION :
-• Elle fait les calculs mathématiques et t'alerte. Elle ne touche jamais à ton argent.
-""")
+    def guide_express(self):
+        self.lire_guide("express")
 
     def academie_complete(self):
-self.zone.delete("1.0", tk.END)
-self.ecrire("""🎓 ACADÉMIE BOURSE COMPLÈTE — COMPRENDRE LE FONCTIONNEMENT RÉEL
-CHAPITRE 1 : COMMENT FONCTIONNE UNE BOURSE ?
-• Une bourse (Euronext Paris, NASDAQ, NYSE) est un marché où s'affrontent l'offre (vendeurs) et la demande (acheteurs).
-• Le prix affiché à la seconde est simplement le prix de la dernière transaction entre un acheteur et un vendeur.
-CHAPITRE 2 : ANALYSE FONDAMENTALE VS ANALYSE TECHNIQUE
-• Analyse Fondamentale (Le fond) : On lit les comptes de l'entreprise (Trésorerie, Dettes, Marge nette, Score Z d'Altman) pour savoir si elle est solide ou proche de la faillite.
-• Analyse Technique (La forme) : On étie la courbe des prix, les supports (planchers), les résistances (plafonds), la Moyenne Mobile 20 jours et le RSI (force du mouvement).
-CHAPITRE 3 : POURQUOI AUCUN ALGORITHME N'EST INFAILLIBLE ?
-• Les mathématiques calculent des probabilités basées sur le passé, jamais des certitudes sur l'avenir.
-• Une annonce politique, une crise sanitaire, une grève ou une guerre peut faire chuter un cours de 20 % en quelques secondes (phénomène de 'Gap' ou 'Slippage'), sautant par-dessus tous les calculs.
-CHAPITRE 4 : DIVERSIFICATION & GESTION DU RISQUE
-• Les professionnels répartissent toujours leur capital sur plusieurs entreprises et secteurs (énergie, industrie, technologie) afin qu'une baisse sur une société soit compensée par les autres.
-""")
-def transparence(self):
-self.zone.delete("1.0", tk.END)
-self.ecrire("""⚖️ TRANSPARENCE, LIMITES & SÉCURITÉ DE L'APPLICATION
-• ISOLATION FINANCIÈRE TOTALE : Ce logiciel ne contient aucune connexion bancaire, aucun module de paiement et ne passe aucun ordre réel.
-• SOURCE DES DONNÉES : Les cours et bilans proviennent de flux publics (Yahoo Finance) pouvant présenter un léger décalage temporel.
-• USAGE STRICTEMENT ÉDUCATIF : Les simulations en F CFP fictifs et les alertes de seuils servent à comprendre les mécanismes financiers et informatiques sans aucun risque.
-""")
-if name == "main":
-root = tk.Tk()
-app = LaboFinanceApp(root)
-root.mainloop()
+        self.lire_guide("academie")
+
+    def transparence(self):
+        self.lire_guide("regles")
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = LaboFinanceApp(root)
+    root.mainloop()
