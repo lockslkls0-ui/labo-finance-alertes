@@ -18,7 +18,21 @@ var mode_http = "sonde"; var sym_courant = "TTE.PA"
 var scan_list = ["TTE.PA", "MC.PA", "AIR.PA", "SAN.PA", "BNP.PA", "ERA.PA", "AAPL", "MSFT", "NVDA", "GOLD"]
 var scan_idx = 0; var scan_res = ""
 
+var courbe_box = null
+var courbe_w = null
+
+func init_courbe():
+	courbe_box = VBoxContainer.new(); courbe_box.visible = false; courbe_box.rect_min_size = Vector2(0, 220)
+	var btn_f = Button.new(); btn_f.text = "Fermer le graphique"; btn_f.connect("pressed", self, "fermer_courbe")
+	courbe_w = Control.new(); courbe_w.set_script(load("res://CourbeWidget.gd")); courbe_w.size_flags_vertical = SIZE_EXPAND_FILL
+	courbe_box.add_child(btn_f); courbe_box.add_child(courbe_w)
+	$PanneauPC.add_child(courbe_box); $PanneauPC.move_child(courbe_box, 4)
+
+func fermer_courbe():
+	if courbe_box: courbe_box.visible = false
+
 func _ready():
+	init_courbe()
 	http.use_threads = true
 	appliquer_theme_pc()
 	ecran2d.visible = false
@@ -120,7 +134,11 @@ func traiter_donnees(d):
 			bilan_txt = "\nTresorerie : " + str(d["cash"]) + " | Dettes : " + str(d["dettes"]) + "\nMarge nette : " + str(d["marge"]) + "% | Verdict : " + str(d["verdict"])
 		out.text = "Entreprise : " + nom_ent + " (" + sym_courant + ")\nPrix actuel : " + str(p) + " " + dev + " (" + str(int(cfp)) + " F CFP)\nSupport 30j : " + str(p_min) + " | Resistance 30j : " + str(p_max) + bilan_txt
 	elif mode_http == "graph":
-		out.text = "COURBE 30J — " + sym_courant + "\nPlafond : " + str(p_max) + "\nActuel : " + str(p) + "\nPlancher : " + str(p_min)
+		var cl = d.get("closes", [p_min, p, p_max])
+		courbe_w.closes = cl; courbe_w.p_min = p_min; courbe_w.p_max = p_max
+		courbe_w.titre = "COURBE 6 MOIS : " + sym_courant + " (" + str(p) + " " + dev + ")"
+		courbe_box.visible = true; courbe_w.update()
+		out.text = "Graphique 6 mois affiche pour " + sym_courant + " (Min: " + str(p_min) + " | Max: " + str(p_max) + ")"
 	elif mode_http == "alerte":
 		var al = "ALERTE BAISSE (-5%)" if recul <= -5.0 else "Cours stable"
 		journal.append(sym_courant + " : " + al); sauver()
