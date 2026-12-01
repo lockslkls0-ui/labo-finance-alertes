@@ -114,7 +114,11 @@ func traiter_donnees(d):
 	var p_min = float(d["min"]); var p_max = float(d["max"])
 	var recul = ((p - p_max) / p_max) * 100.0
 	if mode_http == "sonde":
-		out.text = "Entreprise : " + sym_courant + "\nPrix actuel : " + str(p) + " " + dev + " (" + str(int(cfp)) + " F CFP)\nSupport 30j : " + str(p_min) + " | Resistance 30j : " + str(p_max) + "\nEcart vs sommet : " + str(stepify(recul, 0.01)) + "%"
+		var nom_ent = str(d.get("nom", sym_courant))
+		var bilan_txt = ""
+		if d.has("marge"):
+			bilan_txt = "\nTresorerie : " + str(d["cash"]) + " | Dettes : " + str(d["dettes"]) + "\nMarge nette : " + str(d["marge"]) + "% | Verdict : " + str(d["verdict"])
+		out.text = "Entreprise : " + nom_ent + " (" + sym_courant + ")\nPrix actuel : " + str(p) + " " + dev + " (" + str(int(cfp)) + " F CFP)\nSupport 30j : " + str(p_min) + " | Resistance 30j : " + str(p_max) + bilan_txt
 	elif mode_http == "graph":
 		out.text = "COURBE 30J — " + sym_courant + "\nPlafond : " + str(p_max) + "\nActuel : " + str(p) + "\nPlancher : " + str(p_min)
 	elif mode_http == "alerte":
