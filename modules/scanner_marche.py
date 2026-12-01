@@ -1,25 +1,29 @@
 import yfinance as yf
-import csv, os
+import csv, json, os
 from datetime import datetime
 
-watchlist = [
-    ("TTE.PA", "TotalEnergies"),
-    ("MC.PA", "LVMH"),
-    ("AIR.PA", "Airbus"),
-    ("SAN.PA", "Sanofi"),
-    ("BNP.PA", "BNP Paribas"),
-    ("ERA.PA", "Eramet (Nickel)"),
-    ("AAPL", "Apple"),
-    ("MSFT", "Microsoft"),
-    ("NVDA", "Nvidia"),
-    ("GOLD", "Barrick Gold")
+ROOT = os.path.expanduser("~/labo_finance")
+wl_path = f"{ROOT}/donnees/watchlist.json"
+os.makedirs(os.path.dirname(wl_path), exist_ok=True)
+
+defaut = [
+    ["TTE.PA", "TotalEnergies"], ["MC.PA", "LVMH"], ["AIR.PA", "Airbus"],
+    ["SAN.PA", "Sanofi"], ["BNP.PA", "BNP Paribas"], ["ERA.PA", "Eramet (Nickel)"],
+    ["AAPL", "Apple"], ["MSFT", "Microsoft"], ["NVDA", "Nvidia"], ["GOLD", "Barrick Gold"]
 ]
 
-print("\n📡 SCANNER MULTI-ENTREPRISES EN COURS (10 valeurs majeures)...\n")
+if not os.path.exists(wl_path):
+    with open(wl_path, "w", encoding="utf-8") as f:
+        json.dump(defaut, f, indent=2)
+
+with open(wl_path, encoding="utf-8") as f:
+    watchlist = json.load(f)
+
+print(f"\n📡 SCANNER WATCHLIST PERSONNALISÉE ({len(watchlist)} valeurs)...\n")
 print(f"{'SYMBOLE':<10} | {'ENTREPRISE':<18} | {'PRIX':<10} | {'RSI 14J':<8} | {'SOLIDITÉ':<16} | {'SIGNAL'}")
 print("-" * 82)
 
-log_csv = os.path.expanduser("~/labo_finance/logs/historique_alertes.csv")
+log_csv = f"{ROOT}/logs/historique_alertes.csv"
 os.makedirs(os.path.dirname(log_csv), exist_ok=True)
 nouveau_csv = not os.path.exists(log_csv)
 
@@ -55,4 +59,4 @@ with open(log_csv, "a", newline="", encoding="utf-8") as f_csv:
         except Exception:
             print(f"{sym:<10} | {nom:<18} | {'Erreur':<10} | {'-':<8} | {'-':<16} | Indisponible")
 
-print("\n✔ Scan terminé. Les signaux détectés ont été archivés dans logs/historique_alertes.csv.\n")
+print("\n✔ Scan terminé. Signaux archivés dans logs/historique_alertes.csv.\n")
