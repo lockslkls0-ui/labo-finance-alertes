@@ -1,0 +1,201 @@
+[gd_scene load_steps=3 format=2]
+[ext_resource path="res://Main.gd" type="Script" id=1]
+[ext_resource path="res://Baie25D.gd" type="Script" id=2]
+
+[node name="Main" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource( 1 )
+
+[node name="HTTPRequest" type="HTTPRequest" parent="."]
+
+[node name="PanneauPC" type="VBoxContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 10.0
+margin_top = 10.0
+margin_right = -10.0
+margin_bottom = -10.0
+
+[node name="Titre" type="Label" parent="PanneauPC"]
+text = "LABO FINANCE & ALERTES v1.1 PRO"
+align = 1
+
+[node name="SousTitre" type="Label" parent="PanneauPC"]
+text = "Analyse fondamentale, graphiques, portefeuille fictif & formation"
+align = 1
+
+[node name="LigneSym" type="HBoxContainer" parent="PanneauPC"]
+rect_min_size = Vector2( 0, 34 )
+
+[node name="Sym" type="LineEdit" parent="PanneauPC/LigneSym"]
+size_flags_horizontal = 3
+text = "TTE.PA"
+
+[node name="Qte" type="LineEdit" parent="PanneauPC/LigneSym"]
+rect_min_size = Vector2( 45, 0 )
+text = "1"
+
+[node name="S1" type="Button" parent="PanneauPC/LigneSym"]
+text = "Total"
+
+[node name="S2" type="Button" parent="PanneauPC/LigneSym"]
+text = "Airbus"
+
+[node name="S3" type="Button" parent="PanneauPC/LigneSym"]
+text = "Eramet"
+
+[node name="S4" type="Button" parent="PanneauPC/LigneSym"]
+text = "LVMH"
+
+[node name="S5" type="Button" parent="PanneauPC/LigneSym"]
+text = "Apple"
+
+[node name="S6" type="Button" parent="PanneauPC/LigneSym"]
+text = "Nvidia"
+
+[node name="Grid12" type="GridContainer" parent="PanneauPC"]
+rect_min_size = Vector2( 0, 165 )
+columns = 3
+
+[node name="B1" type="Button" parent="PanneauPC/Grid12"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "1. Sante & Bilan"
+
+[node name="B2" type="Button" parent="PanneauPC/Grid12"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "2. Graphique 6m"
+
+[node name="B3" type="Button" parent="PanneauPC/Grid12"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "3. Scanner Watchlist"
+
+[node name="B4" type="Button" parent="PanneauPC/Grid12"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "4. Simuler Bot"
+
+[node name="B5" type="Button" parent="PanneauPC/Grid12"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "5. Diversifie"
+
+[node name="B6" type="Button" parent="PanneauPC/Grid12"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "6. Alerte Baisse"
+
+[node name="B7" type="Button" parent="PanneauPC/Grid12"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "7. Rapport"
+
+[node name="B8" type="Button" parent="PanneauPC/Grid12"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "8. Journal Alertes"
+
+[node name="B9" type="Button" parent="PanneauPC/Grid12"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "9. Guide Express"
+
+[node name="B10" type="Button" parent="PanneauPC/Grid12"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "10. Academie"
+
+[node name="B11" type="Button" parent="PanneauPC/Grid12"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "11. Regles"
+
+[node name="B12" type="Button" parent="PanneauPC/Grid12"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "12. Reset WL"
+
+[node name="BarreJeu" type="HBoxContainer" parent="PanneauPC"]
+rect_min_size = Vector2( 0, 38 )
+
+[node name="BtnMode2D" type="Button" parent="PanneauPC/BarreJeu"]
+text = "MONDE 2D"
+
+[node name="BtnProfil" type="Button" parent="PanneauPC/BarreJeu"]
+text = "Profil/Shop"
+
+[node name="BtnTrav" type="Button" parent="PanneauPC/BarreJeu"]
+text = "Travailler"
+
+[node name="BtnAch" type="Button" parent="PanneauPC/BarreJeu"]
+text = "+Achat"
+
+[node name="BtnVen" type="Button" parent="PanneauPC/BarreJeu"]
+text = "-Vente"
+
+[node name="BtnBien" type="Button" parent="PanneauPC/BarreJeu"]
+text = "+Bien"
+
+[node name="HUD" type="Label" parent="PanneauPC/BarreJeu"]
+size_flags_horizontal = 3
+text = "1000000 F"
+align = 2
+
+[node name="Scroll" type="ScrollContainer" parent="PanneauPC"]
+size_flags_vertical = 3
+
+[node name="Out" type="Label" parent="PanneauPC/Scroll"]
+size_flags_horizontal = 3
+text = "Labo Finance Pro pret !"
+autowrap = true
+
+[node name="EcranJeu2D" type="VBoxContainer" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Top2D" type="HBoxContainer" parent="EcranJeu2D"]
+rect_min_size = Vector2( 0, 45 )
+
+[node name="BtnRetour" type="Button" parent="EcranJeu2D/Top2D"]
+rect_min_size = Vector2( 140, 0 )
+text = "< Retour Panneau"
+
+[node name="HUD2D" type="Label" parent="EcranJeu2D/Top2D"]
+size_flags_horizontal = 3
+text = "1000000 F"
+align = 1
+
+[node name="Baie25D" type="Control" parent="EcranJeu2D"]
+size_flags_vertical = 3
+script = ExtResource( 2 )
+
+[connection signal="request_completed" from="HTTPRequest" to="." method="_on_HTTPRequest_request_completed"]
+[connection signal="pressed" from="PanneauPC/LigneSym/S1" to="." method="set_sym" binds= [ "TTE.PA" ]]
+[connection signal="pressed" from="PanneauPC/LigneSym/S2" to="." method="set_sym" binds= [ "AIR.PA" ]]
+[connection signal="pressed" from="PanneauPC/LigneSym/S3" to="." method="set_sym" binds= [ "ERA.PA" ]]
+[connection signal="pressed" from="PanneauPC/LigneSym/S4" to="." method="set_sym" binds= [ "MC.PA" ]]
+[connection signal="pressed" from="PanneauPC/LigneSym/S5" to="." method="set_sym" binds= [ "AAPL" ]]
+[connection signal="pressed" from="PanneauPC/LigneSym/S6" to="." method="set_sym" binds= [ "NVDA" ]]
+[connection signal="pressed" from="PanneauPC/Grid12/B1" to="." method="b1_sonde"]
+[connection signal="pressed" from="PanneauPC/Grid12/B2" to="." method="b2_graph"]
+[connection signal="pressed" from="PanneauPC/Grid12/B3" to="." method="b3_scan"]
+[connection signal="pressed" from="PanneauPC/Grid12/B4" to="." method="b4_simu"]
+[connection signal="pressed" from="PanneauPC/Grid12/B5" to="." method="b5_div"]
+[connection signal="pressed" from="PanneauPC/Grid12/B6" to="." method="b6_alerte"]
+[connection signal="pressed" from="PanneauPC/Grid12/B7" to="." method="b7_rapport"]
+[connection signal="pressed" from="PanneauPC/Grid12/B8" to="." method="b8_journal"]
+[connection signal="pressed" from="PanneauPC/Grid12/B9" to="." method="b9_express"]
+[connection signal="pressed" from="PanneauPC/Grid12/B10" to="." method="b10_acad"]
+[connection signal="pressed" from="PanneauPC/Grid12/B11" to="." method="b11_regles"]
+[connection signal="pressed" from="PanneauPC/Grid12/B12" to="." method="b12_reset"]
+[connection signal="pressed" from="PanneauPC/BarreJeu/BtnMode2D" to="." method="ouvrir_jeu_2d"]
+[connection signal="pressed" from="PanneauPC/BarreJeu/BtnProfil" to="." method="jeu_profil"]
+[connection signal="pressed" from="PanneauPC/BarreJeu/BtnTrav" to="." method="jeu_travailler"]
+[connection signal="pressed" from="PanneauPC/BarreJeu/BtnAch" to="." method="jeu_acheter"]
+[connection signal="pressed" from="PanneauPC/BarreJeu/BtnVen" to="." method="jeu_vendre"]
+[connection signal="pressed" from="PanneauPC/BarreJeu/BtnBien" to="." method="jeu_bien"]
+[connection signal="pressed" from="EcranJeu2D/Top2D/BtnRetour" to="." method="fermer_jeu_2d"]

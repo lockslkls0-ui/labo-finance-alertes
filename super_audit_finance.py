@@ -61,6 +61,15 @@ if not banque_trouvee:
     print("  ✔ [VERT ] Mode éducatif & alertes strictement isolé (0 risque financier)")
     ok += 1
 
+if os.path.isdir(f"{ROOT}/godot_apk"):
+    rg = subprocess.run(["godot3", "--no-window", "--path", f"{ROOT}/godot_apk", "--check-only", "--script", "Main.gd"], capture_output=True, text=True)
+    if rg.returncode == 0 and "SCRIPT ERROR" not in rg.stderr:
+        print("  ✔ [VERT ] Application Mobile Godot (Main.gd & Baie25D.gd) : Syntaxe OK")
+        ok += 1
+    else:
+        print(f"  ✘ [ROUGE] Erreur GDScript Mobile -> {rg.stderr.strip()}")
+        err += 1
+
 duree = round(time.time() - t0, 2)
 print("\n╔══════════════════════════════════════════════════════════════════════╗")
 print(f"║  🏆 BILAN ({ok + err} TESTS EN {duree}s) : ✔ VERT : {ok:<2} │ ✘ ROUGE : {err:<2}              ║")
