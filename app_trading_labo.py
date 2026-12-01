@@ -45,6 +45,18 @@ class LaboFinanceApp:
         self.creer_btn(btns, "⚖️ 11. Règles & Sécurité", "#21262d", self.transparence, 3, 1)
         self.creer_btn(btns, "🗑️ 12. Réinitialiser Watchlist", "#21262d", self.reset_watchlist, 3, 2)
 
+        jeu = tk.Frame(root, bg="#161b22", pady=6)
+        jeu.pack(fill="x", padx=15, pady=4)
+        tk.Button(jeu, text="🎮 MONDE 2D", bg="#f59e0b", fg="#000000", font=("Sans", 9, "bold"), relief="flat", padx=8, command=self.ouvrir_monde_2d).pack(side="left", padx=4)
+        self.lbl_hud = tk.Label(jeu, text="💵 Cash: -- F", fg="#3fb950", bg="#161b22", font=("Sans", 9, "bold"))
+        self.lbl_hud.pack(side="right", padx=8)
+        self.maj_hud()
+        tk.Button(jeu, text="👤 Profil & Boutique", bg="#21262d", fg="white", relief="flat", padx=8, command=self.jeu_etat).pack(side="left", padx=3)
+        tk.Button(jeu, text="💼 Travailler (+1 Mois)", bg="#238636", fg="white", relief="flat", padx=8, command=self.jeu_travailler).pack(side="left", padx=3)
+        tk.Button(jeu, text="🟢 Acheter Action", bg="#1f6feb", fg="white", relief="flat", padx=8, command=self.jeu_acheter_act).pack(side="left", padx=3)
+        tk.Button(jeu, text="🔴 Vendre Action", bg="#da3633", fg="white", relief="flat", padx=8, command=self.jeu_vendre_act).pack(side="left", padx=3)
+        tk.Button(jeu, text="🏠 Acheter Bien", bg="#8957e5", fg="white", relief="flat", padx=8, command=self.jeu_acheter_bien).pack(side="left", padx=3)
+
         self.zone = scrolledtext.ScrolledText(root, font=("Monospace", 10), bg="#161b22", fg="#e6edf3", insertbackground="white", padx=12, pady=12)
         self.zone.pack(fill="both", expand=True, padx=15, pady=10)
         self.zone.bind("<Control-a>", self.tout_selectionner)
@@ -78,6 +90,39 @@ class LaboFinanceApp:
         self.zone.tag_config("trouve", background="#d29922", foreground="#000000")
         if nb == 0:
             messagebox.showinfo("Recherche", f"Aucun résultat pour '{mot}'.")
+
+    def ouvrir_monde_2d(self):
+        subprocess.Popen(["python3", f"{ROOT}/modules/monde_2d.py"])
+
+    def maj_hud(self):
+        sp = f"{ROOT}/donnees/sauvegarde_joueur.json"
+        if os.path.exists(sp):
+            d = json.load(open(sp, encoding="utf-8"))
+            self.lbl_hud.config(text=f"💵 {d.get('cash',0):,.0f} F | 📅 M{d.get('mois',1)} | ⭐ {d.get('prestige',0)} pts")
+        self.root.after(2000, self.maj_hud)
+
+    def jeu_etat(self):
+        self.exec_cmd(["python3", f"{ROOT}/modules/jeu_tycoon.py", "etat"])
+
+    def jeu_travailler(self):
+        self.exec_cmd(["python3", f"{ROOT}/modules/jeu_tycoon.py", "travailler"])
+
+    def jeu_acheter_act(self):
+        s = self.ent_sym.get().strip().upper() or "TTE.PA"
+        q = simpledialog.askinteger("Acheter Action (Jeu)", f"Combien d'actions {s} acheter ?", minvalue=1, initialvalue=1)
+        if q:
+            self.exec_cmd(["python3", f"{ROOT}/modules/jeu_tycoon.py", "acheter_action", s, str(q)])
+
+    def jeu_vendre_act(self):
+        s = self.ent_sym.get().strip().upper() or "TTE.PA"
+        q = simpledialog.askinteger("Vendre Action (Jeu)", f"Combien d'actions {s} vendre ?", minvalue=1, initialvalue=1)
+        if q:
+            self.exec_cmd(["python3", f"{ROOT}/modules/jeu_tycoon.py", "vendre_action", s, str(q)])
+
+    def jeu_acheter_bien(self):
+        c = simpledialog.askstring("Boutique Vie", "Code du bien (velo, clio, hilux, appart, bateau, villa) :")
+        if c:
+            self.exec_cmd(["python3", f"{ROOT}/modules/jeu_tycoon.py", "acheter_bien", c.strip().lower()])
 
     def creer_btn(self, parent, txt, col, cmd, r, c):
         b = tk.Button(parent, text=txt, bg=col, fg="white", font=("Sans", 9, "bold"), relief="flat", pady=6, command=cmd)
