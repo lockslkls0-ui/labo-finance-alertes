@@ -145,7 +145,9 @@ class LaboFinanceApp:
 • Teste le bouton '💼 5. Portefeuille Diversifié' pour voir comment répartir un capital fictif sur plusieurs secteurs réduit le risque global.
 4. RÔLE DE CETTE APPLICATION :
 • Elle fait les calculs mathématiques et t'alerte. Elle ne touche jamais à ton argent.
-""")def academie_complete(self):
+""")
+
+    def academie_complete(self):
 self.zone.delete("1.0", tk.END)
 self.ecrire("""🎓 ACADÉMIE BOURSE COMPLÈTE — COMPRENDRE LE FONCTIONNEMENT RÉEL
 CHAPITRE 1 : COMMENT FONCTIONNE UNE BOURSE ?
