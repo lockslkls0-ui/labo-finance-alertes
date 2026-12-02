@@ -24,20 +24,26 @@ def charger_wl():
 
 def generer_png_6m(sym):
     import matplotlib
-    matplotlib.use('Agg')
+    matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    df = yf.Ticker(sym).history(period="6mo")
-    fig, ax = plt.subplots(figsize=(7, 3.4), dpi=120)
+    from modules.data_bourse import serie_propre
+    cl = serie_propre(sym, "6mo")
+    fig, ax = plt.subplots(figsize=(7, 3.6), dpi=120)
     fig.patch.set_facecolor("#0d1117")
     ax.set_facecolor("#161b22")
-    if not df.empty:
-        ax.plot(df.index, df["Close"], color="#58a6ff", linewidth=2.2)
-        ax.fill_between(df.index, df["Close"], df["Close"].min(), color="#58a6ff", alpha=0.15)
-        ax.set_title(f"{sym} — Cours 6 Mois", color="#f0f6fc", fontsize=12)
+    if len(cl) >= 2:
+        p_min, p_max = float(cl.min()), float(cl.max())
+        mm20 = cl.rolling(20).mean().bfill()
+        ax.axhline(p_max, color="#f85149", linestyle="--", linewidth=1.1, label=f"Résistance ({p_max:.2f})")
+        ax.axhline(p_min, color="#3fb950", linestyle="--", linewidth=1.1, label=f"Support ({p_min:.2f})")
+        ax.plot(cl.index, mm20.values, color="#d29922", linewidth=1.5, label="MM 20j")
+        ax.plot(cl.index, cl.values, color="#58a6ff", linewidth=2.3, label=f"Prix ({float(cl.iloc[-1]):.2f})")
+        ax.set_title(f"{sym} — Graphique Technique 6 Mois", color="#f0f6fc", fontsize=11)
+        ax.legend(loc="upper left", fontsize=7, facecolor="#0d1117", edgecolor="#30363d", labelcolor="#c9d1d9")
     else:
         ax.text(0.5, 0.5, f"Aucune donnée pour {sym}", color="#ff7b72", ha="center")
     ax.tick_params(colors="#8b949e", labelsize=8)
-    ax.grid(True, color="#30363d", linestyle="--", alpha=0.5)
+    ax.grid(True, color="#30363d", linestyle="--", alpha=0.4)
     plt.tight_layout()
     buf = io.BytesIO()
     plt.savefig(buf, format="png", facecolor=fig.get_facecolor())
