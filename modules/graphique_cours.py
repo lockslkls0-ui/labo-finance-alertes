@@ -1,32 +1,45 @@
-import urllib.request, json
+import urllib.request, json, csv, io
 from datetime import datetime
 import matplotlib.pyplot as plt
-import yfinance as yf
 
 def _donnees_rapides(sym, period="6mo"):
+    s_clean = sym.strip().upper() or "TTE.PA"
+    # Source 1 : Yahoo Finance JSON léger avec User-Agent
     try:
-        df = yf.download(sym, period=period, progress=False, threads=False)
-        if hasattr(df, "columns") and getattr(df.columns, "nlevels", 1) > 1:
-            df.columns = df.columns.get_level_values(0)
-        if not df.empty and "Close" in df:
-            s = df["Close"].dropna()
-            if len(s) > 0:
-                return list(s.index), [float(v) for v in s.values]
+        url = f"https://yahoo.com{s_clean}?range={period}&interval=1d"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"})
+        with urllib.request.urlopen(req, timeout=4) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        res = data["chart"]["result"][0]
+        dates, vals = [], []
+        for t, c in zip(res["timestamp"], res["indicators"]["quote"][0]["close"]):
+            if c is not None:
+                dates.append(datetime.fromtimestamp(t))
+                vals.append(float(c))
+        if vals:
+            return dates, vals
     except Exception:
         pass
-    url = f"https://yahoo.com{sym}?range={period}&interval=1d"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=5) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    res = data["chart"]["result"][0]
-    ts = res["timestamp"]
-    closes = res["indicators"]["quote"][0]["close"]
-    dates, vals = [], []
-    for t, c in zip(ts, closes):
-        if c is not None:
-            dates.append(datetime.fromtimestamp(t))
-            vals.append(float(c))
-    return dates, vals
+
+    # Source 2 : Secours Stooq CSV gratuit (sans blocage 429)
+    try:
+        stooq_sym = s_clean.lower().replace(".pa", ".fr")
+        if "." not in stooq_sym and "-" not in stooq_sym:
+            stooq_sym += ".us"
+        url2 = f"https://stooq.com{stooq_sym}&i=d"
+        req2 = urllib.request.Request(url2, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req2, timeout=5) as resp2:
+            rows = list(csv.DictReader(io.StringIO(resp2.read().decode("utf-8"))))[-130:]
+        dates, vals = [], []
+        for r in rows:
+            if r.get("Close") and r["Close"] != "N/D":
+                dates.append(datetime.strptime(r["Date"], "%Y-%m-%d"))
+                vals.append(float(r["Close"]))
+        if vals:
+            return dates, vals
+    except Exception:
+        pass
+    return [], []
 
 def afficher_graphique(symbole, periode="6mo"):
     sym = symbole.strip().upper() or "TTE.PA"
