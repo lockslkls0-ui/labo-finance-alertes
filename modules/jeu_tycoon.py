@@ -43,11 +43,11 @@ def get_prix_cfp(sym):
     return round(p * (119.33 if dev == "EUR" else 110.0), 0)
 
 def calcul_metier_et_rentes(d, patrimoine):
-    metier, salaire = CARRIERES, CARRIERES
+    metier, salaire = CARRIERES[0][2], CARRIERES[0][3]
     for seuil_pat, seuil_pres, titre, sal in CARRIERES:
         if patrimoine >= seuil_pat or d["prestige"] >= seuil_pres:
             metier, salaire = titre, sal
-    rentes = sum(b for b in BOUTIQUE if b in d["biens"])
+    rentes = sum(b[3] for b in BOUTIQUE if b[1] in d["biens"])
     return metier, salaire, rentes
 
 def etat_complet():
@@ -60,7 +60,7 @@ def etat_complet():
             tot = p * qte
             val_actions += tot
             lignes_act.append(f"  • {sym:<8} : {qte} action(s) x {p:,.0f} F = {tot:,.0f} F")
-    patrimoine = d["cash"] + val_actions + sum(b for b in BOUTIQUE if b in d["biens"])
+    patrimoine = d["cash"] + val_actions + sum(b[2] for b in BOUTIQUE if b[1] in d["biens"])
     metier, salaire, rentes = calcul_metier_et_rentes(d, patrimoine)
 
     print(f"\n🎮 PROFIL VIE & BOURSE (Mois #{d['mois']}) | PRESTIGE : {d['prestige']} pts")
@@ -81,7 +81,7 @@ if __name__ == "__main__":
     d = charger()
     if cmd == "travailler":
         val_act = sum(get_prix_cfp(s) * q for s, q in d["actions"].items() if q > 0)
-        pat = d["cash"] + val_act + sum(b for b in BOUTIQUE if b in d["biens"])
+        pat = d["cash"] + val_act + sum(b[2] for b in BOUTIQUE if b[1] in d["biens"])
         metier, salaire, rentes = calcul_metier_et_rentes(d, pat)
         net = salaire + rentes - 85000
         d["cash"] += net
@@ -117,17 +117,17 @@ if __name__ == "__main__":
             print(f"❌ Tu ne possèdes pas assez d'actions {sym}.")
     elif cmd == "acheter_bien":
         code = sys.argv.pop(1).lower()
-        trouve = next((b for b in BOUTIQUE if b == code), None)
+        trouve = next((b for b in BOUTIQUE if b[0] == code), None)
         if not trouve:
             print("❌ Code boutique inconnu.")
-        elif trouve in d["biens"]:
+        elif trouve[1] in d["biens"]:
             print("ℹ️ Tu possèdes déjà ce bien !")
-        elif d["cash"] >= trouve:
-            d["cash"] -= trouve
-            d["biens"].append(trouve)
-            d["prestige"] += trouve
+        elif d["cash"] >= trouve[2]:
+            d["cash"] -= trouve[2]
+            d["biens"].append(trouve[1])
+            d["prestige"] += trouve[4]
             sauver(d)
-            print(f"🎉 FÉLICITATIONS ! Tu as acquis : {trouve} !")
+            print(f"🎉 FÉLICITATIONS ! Tu as acquis : {trouve[1]} !")
         else:
-            print(f"❌ Cash insuffisant ({trouve:,.0f} F requis).")
+            print(f"❌ Cash insuffisant ({trouve[2]:,.0f} F requis).")
     etat_complet()
