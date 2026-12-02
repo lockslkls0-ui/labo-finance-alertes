@@ -38,7 +38,7 @@ def get_prix_cfp(sym):
     h = t.history(period="5d")
     if h.empty:
         return 0.0
-    p = float(h["Close"].iloc[-1])
+    p = float(h["Close"].dropna().iloc[-1])
     dev = t.info.get("currency", "EUR")
     return round(p * (119.33 if dev == "EUR" else 110.0), 0)
 

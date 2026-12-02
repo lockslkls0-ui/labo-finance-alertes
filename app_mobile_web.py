@@ -65,7 +65,7 @@ class MobileHandler(BaseHTTPRequestHandler):
         try:
             hist = yf.Ticker(sym).history(period="5d")
             if len(hist) >= 2:
-                p0, p1 = float(hist["Close"].iloc[-2]), float(hist["Close"].iloc[-1])
+                p0, p1 = float(hist["Close"].dropna().iloc[-2]), float(hist["Close"].dropna().iloc[-1])
                 pct = ((p1 - p0) / p0) * 100.0
                 prix_txt = f"{p1:,.2f}"
                 var_txt = f"{pct:+.2f} %"

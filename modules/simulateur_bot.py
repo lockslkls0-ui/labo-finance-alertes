@@ -40,7 +40,7 @@ for date, row in df.iterrows():
             print(f"  🔴 [VENTE] {str(date)[:10]} à {prix:.2f} ({raison} | Perf: {perf*100:+.2f}%)")
             actions = 0.0
 
-valeur_finale = capital + (actions * float(df["Close"].iloc[-1]))
+valeur_finale = capital + (actions * float(df["Close"].dropna().iloc[-1]))
 bilan_pct = ((valeur_finale - capital_depart) / capital_depart) * 100
 
 print(f"\n📊 RÉSULTAT SIMULATION ({trades} opération(s)) :")

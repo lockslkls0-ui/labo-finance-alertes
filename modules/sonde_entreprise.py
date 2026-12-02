@@ -12,7 +12,7 @@ if hist.empty:
     print("❌ Impossible de récupérer les cours pour ce symbole.")
     sys.exit(1)
 
-prix_actuel = float(hist["Close"].iloc[-1])
+prix_actuel = float(hist["Close"].dropna().iloc[-1])
 prix_min_30j = float(hist["Low"].min())
 prix_max_30j = float(hist["High"].max())
 

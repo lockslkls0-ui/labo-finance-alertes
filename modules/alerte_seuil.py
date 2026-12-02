@@ -8,7 +8,7 @@ if df.empty:
     print("❌ Impossible de récupérer les données pour l'alerte.")
     sys.exit(1)
 
-prix = float(df["Close"].iloc[-1])
+prix = float(df["Close"].dropna().iloc[-1])
 plus_haut = float(df["High"].max())
 support = float(df["Low"].min())
 recul_pct = ((prix - plus_haut) / plus_haut) * 100

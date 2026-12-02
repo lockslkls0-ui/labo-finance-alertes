@@ -16,8 +16,8 @@ for sym in symboles:
         print(f"{sym:<10} | {'Indisponible':<12}")
         total_final += part
         continue
-    p_deb = float(df["Close"].iloc[0])
-    p_fin = float(df["Close"].iloc[-1])
+    p_deb = float(df["Close"].dropna().iloc[0])
+    p_fin = float(df["Close"].dropna().iloc[-1])
     perf = (p_fin - p_deb) / p_deb
     val = part * (1 + perf)
     total_final += val

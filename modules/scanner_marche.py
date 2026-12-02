@@ -38,7 +38,7 @@ with open(log_csv, "a", newline="", encoding="utf-8") as f_csv:
             df = t.history(period="1mo")
             if df.empty or len(df) < 15:
                 continue
-            prix = float(df["Close"].iloc[-1])
+            prix = float(df["Close"].dropna().iloc[-1])
             delta = df["Close"].diff()
             gain = delta.clip(lower=0).rolling(14).mean()
             perte = (-delta.clip(upper=0)).rolling(14).mean()

@@ -6,7 +6,7 @@ h = t.history(period="1mo")
 if h.empty:
     print(json.dumps({"ok": False}))
 else:
-    p = float(h["Close"].iloc[-1])
+    p = float(h["Close"].dropna().iloc[-1])
     info = t.info
     dev = info.get("currency", "EUR")
     cash = float(info.get("totalCash") or 0)
