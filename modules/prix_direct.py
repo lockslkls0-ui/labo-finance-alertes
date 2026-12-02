@@ -1,22 +1,21 @@
-import sys, json, yfinance as yf
+#!/usr/bin/env python3
+# Récupération directe des cours et historique 6 mois (Anti-NaN) pour l'application mobile Godot
+import os, sys, json
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from modules.data_bourse import serie_propre
 
-sym = sys.argv.pop(1) if len(sys.argv) > 1 else "TTE.PA"
-t = yf.Ticker(sym)
-h = t.history(period="1mo")
-if h.empty:
-    print(json.dumps({"ok": False}))
-else:
-    p = float(h["Close"].dropna().iloc[-1])
-    info = t.info
-    dev = info.get("currency", "EUR")
-    cash = float(info.get("totalCash") or 0)
-    dettes = float(info.get("totalDebt") or 0)
-    marge = round(float(info.get("profitMargins") or 0) * 100, 2)
-    ratio = (cash / dettes) if dettes > 0 else 2.0
-    verdict = "SOLIDE" if (ratio > 0.5 and marge > 5) else ("A SURVEILLER" if marge > 0 else "RISQUE ELEVE")
-    print(json.dumps({
-        "ok": True, "sym": sym, "nom": info.get("shortName", sym), "prix": round(p, 2), "dev": dev,
-        "cfp": round(p * (119.33 if dev == "EUR" else 110.0)),
-        "min": round(float(h["Low"].min()), 2), "max": round(float(h["High"].max()), 2),
-        "cash": int(cash), "dettes": int(dettes), "marge": marge, "verdict": verdict
-    }))
+def main():
+    sym = sys.argv[1].strip().upper() if len(sys.argv) > 1 else "TTE.PA"
+    cl = serie_propre(sym, "6mo")
+    if len(cl) >= 2:
+        closes = [round(float(v), 2) for v in cl.values]
+        p = closes[-1]
+        dev = "EUR" if sym.endswith(".PA") else "USD"
+        cfp = round(p * (119.33 if dev == "EUR" else 110.0))
+        res = {"ok": True, "nom": sym, "prix": p, "dev": dev, "cfp": cfp, "min": min(closes), "max": max(closes), "closes": closes}
+        print(json.dumps(res))
+    else:
+        print(json.dumps({"ok": False, "nom": sym}))
+
+if __name__ == "__main__":
+    main()
