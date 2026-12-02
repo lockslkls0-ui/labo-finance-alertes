@@ -1,3 +1,6 @@
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from modules.data_bourse import serie_propre
 import time
 #!/usr/bin/env python3
 import os, io, json, socket, urllib.parse
