@@ -1,3 +1,4 @@
+import time
 #!/usr/bin/env python3
 import os, io, json, socket, urllib.parse
 from http.server import HTTPServer, BaseHTTPRequestHandler
@@ -26,7 +27,6 @@ def generer_png_6m(sym):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from modules.data_bourse import serie_propre
     cl = serie_propre(sym, "6mo")
     fig, ax = plt.subplots(figsize=(7, 3.6), dpi=120)
     fig.patch.set_facecolor("#0d1117")
@@ -97,7 +97,7 @@ img{{width:100%;border-radius:10px;margin-top:10px;border:1px solid #30363d}}
 <button type="submit">📈 Afficher Cours & Graphique 6 Mois</button></form></div>
 <div class="card"><div style="font-size:14px;color:#8b949e">Valeur sélectionnée : <b>{sym}</b></div>
 <div style="font-size:30px;font-weight:bold;margin:6px 0">{prix_txt} <span style="font-size:18px;color:{col_v}">({var_txt})</span></div>
-<img src="/chart.png?sym={urllib.parse.quote(sym)}" alt="Graphique 6 mois"></div>
+<img src="/chart.png?sym={urllib.parse.quote(sym)}&t={int(time.time())}" alt="Graphique 6 mois"></div>
 </body></html>"""
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
