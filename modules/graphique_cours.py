@@ -1,8 +1,8 @@
 import matplotlib.pyplot as plt
 from modules.data_bourse import serie_propre
 
-def afficher_graphique(symbole, periode="6mo"):
-    sym = symbole.strip().upper() or "TTE.PA"
+def graphique_6_mois(symbole, periode="6mo"):
+    sym = str(symbole).strip().upper() or "TTE.PA"
     cl = serie_propre(sym, periode)
     plt.style.use("dark_background")
     fig, ax = plt.subplots(figsize=(9, 4.5))
