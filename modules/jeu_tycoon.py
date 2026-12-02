@@ -123,9 +123,9 @@ if __name__ == "__main__":
         elif trouve[1] in d["biens"]:
             print("ℹ️ Tu possèdes déjà ce bien !")
         elif d["cash"] >= trouve[2]:
-            d["cash"] -= trouve[2]
+            d["cash"] -= trouve[2][2]
             d["biens"].append(trouve[1])
-            d["prestige"] += trouve[4]
+            d["prestige"] += trouve[4][4]
             sauver(d)
             print(f"🎉 FÉLICITATIONS ! Tu as acquis : {trouve[1]} !")
         else:

@@ -1,74 +1,117 @@
-import http.server, socketserver, subprocess, socket, os, urllib.parse, json
+#!/usr/bin/env python3
+import os, io, json, socket, urllib.parse
+from http.server import HTTPServer, BaseHTTPRequestHandler
+import yfinance as yf
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
-ROOT = os.path.expanduser("~/labo_finance")
+ROOT = os.path.dirname(os.path.abspath(__file__))
+WL_PATH = os.path.join(ROOT, "donnees", "watchlist.json")
 
-def get_ip():
+def ip_locale():
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.connect(("8.8.8.8", 80))
-        ip = next(iter(s.getsockname()))
-        s.close()
+        ip = s.getsockname()[0]; s.close()
         return ip
     except Exception:
         return "127.0.0.1"
 
-class MobileHandler(http.server.BaseHTTPRequestHandler):
+def charger_wl():
+    if os.path.exists(WL_PATH):
+        try: return json.load(open(WL_PATH, encoding="utf-8"))
+        except Exception: pass
+    return [["TTE.PA", "TotalEnergies"], ["ERA.PA", "Eramet (Nickel NC)"], ["AAPL", "Apple"]]
+
+def generer_png_6m(sym):
+    df = yf.Ticker(sym).history(period="6mo")
+    fig, ax = plt.subplots(figsize=(7, 3.4), dpi=120)
+    fig.patch.set_facecolor("#0d1117")
+    ax.set_facecolor("#161b22")
+    if not df.empty:
+        ax.plot(df.index, df["Close"], color="#58a6ff", linewidth=2.2)
+        ax.fill_between(df.index, df["Close"], df["Close"].min(), color="#58a6ff", alpha=0.15)
+        ax.set_title(f"{sym} — Cours 6 Mois", color="#f0f6fc", fontsize=12)
+    else:
+        ax.text(0.5, 0.5, f"Aucune donnée pour {sym}", color="#ff7b72", ha="center")
+    ax.tick_params(colors="#8b949e", labelsize=8)
+    ax.grid(True, color="#30363d", linestyle="--", alpha=0.5)
+    plt.tight_layout()
+    buf = io.BytesIO()
+    plt.savefig(buf, format="png", facecolor=fig.get_facecolor())
+    plt.close(fig)
+    return buf.getvalue()
+
+class MobileHandler(BaseHTTPRequestHandler):
+    def log_message(self, *args): pass
+
     def do_GET(self):
-        params = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-        action = params.get("action", ["etat"]).pop(0)
-        sym = params.get("sym", ["TTE.PA"]).pop(0).upper()
-        qte = params.get("qte", ["1"]).pop(0)
-        code = params.get("code", [""]).pop(0).lower()
-        sp = f"{ROOT}/donnees/sauvegarde_joueur.json"
-        d = json.load(open(sp, encoding="utf-8")) if os.path.exists(sp) else {"cash": 1000000, "actions": {}, "biens": [], "mois": 1, "prestige": 0}
-        if action == "monde2d":
-            hud = f"💵 {d.get('cash',0):,.0f} F | 📅 M{d.get('mois',1)} | ⭐ {d.get('prestige',0)} pts"
-            act = " | ".join([f"{k}:{v}" for k, v in d.get("actions", {}).items() if v > 0]) or "0 action"
-            html_2d = open(f"{ROOT}/modules/scene_mobile_2d.html", encoding="utf-8").read().replace("__HUD__", hud).replace("__BIENS__", ",".join(d.get("biens", []))).replace("__ACT__", act)
-            self.send_response(200); self.send_header("Content-type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(html_2d.encode("utf-8")); return
-        gp = f"{ROOT}/donnees/guides_pedagogiques.json"
-        if action in ("express", "academie", "regles") and os.path.exists(gp):
-            sortie = json.load(open(gp, encoding="utf-8")).get(action, "")
-        elif action == "journal":
-            cp = f"{ROOT}/logs/historique_alertes.csv"
-            sortie = open(cp, encoding="utf-8").read() if os.path.exists(cp) else "Aucune alerte."
-        elif action == "reset_wl":
-            wp = f"{ROOT}/donnees/watchlist.json"
-            if os.path.exists(wp): os.remove(wp)
-            sortie = "✔ Watchlist réinitialisée."
-        else:
-            cmds = {"sonde": ["python3", f"{ROOT}/modules/sonde_entreprise.py", sym], "scanner": ["python3", f"{ROOT}/modules/scanner_marche.py"],
-                    "simu": ["python3", f"{ROOT}/modules/simulateur_bot.py", sym], "portefeuille": ["python3", f"{ROOT}/modules/portefeuille_fictif.py"],
-                    "alerte": ["python3", f"{ROOT}/modules/alerte_seuil.py", sym], "etat": ["python3", f"{ROOT}/modules/jeu_tycoon.py", "etat"],
-                    "travailler": ["python3", f"{ROOT}/modules/jeu_tycoon.py", "travailler"], "acheter": ["python3", f"{ROOT}/modules/jeu_tycoon.py", "acheter_action", sym, qte],
-                    "vendre": ["python3", f"{ROOT}/modules/jeu_tycoon.py", "vendre_action", sym, qte], "bien": ["python3", f"{ROOT}/modules/jeu_tycoon.py", "acheter_bien", code]}
-            sortie = subprocess.run(cmds.get(action, cmds["etat"]), capture_output=True, text=True).stdout
-        d = json.load(open(sp, encoding="utf-8")) if os.path.exists(sp) else d
-        html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Labo Finance Pro</title>
-        <style>body{{font-family:sans-serif;background:#0d1117;color:#e6edf3;margin:0;padding:10px}}.hdr{{background:#161b22;padding:10px;text-align:center;border-radius:8px;margin-bottom:8px}}
-        .card{{background:#161b22;padding:10px;border-radius:8px;border:1px solid #30363d;margin-bottom:8px}}input,button{{padding:9px;border-radius:6px;border:none;font-size:12px;font-weight:bold;box-sizing:border-box}}
-        input{{background:#21262d;color:white;border:1px solid #30363d;width:100%}}.g3{{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:6px}}.row{{display:flex;gap:5px;margin-bottom:5px}}
-        .b1{{background:#1f6feb;color:#fff}}.b2{{background:#8957e5;color:#fff}}.b3{{background:#238636;color:#fff}}.b4{{background:#da3633;color:#fff}}.b5{{background:#d29922;color:#000}}.b6{{background:#f59e0b;color:#000}}.b0{{background:#21262d;color:#c9d1d9}}
-        pre{{white-space:pre-wrap;font-size:11px;line-height:1.4;color:#e6edf3;overflow-x:auto}}</style></head><body>
-        <div class="hdr"><b style="color:#58a6ff">📊 LABO FINANCE v1.5 PRO</b><div style="color:#3fb950;font-size:12px;margin-top:4px;font-weight:bold">💵 {d.get('cash',0):,.0f} F | 📅 M{d.get('mois',1)} | ⭐ {d.get('prestige',0)} pts</div></div>
-        <div class="card"><form method="GET"><div class="row"><input type="text" name="sym" value="{sym}"><input type="number" name="qte" value="{qte}" min="1" style="max-width:70px"></div>
-        <div class="g3"><button class="b1" name="action" value="sonde">🔍 1. Santé</button><button class="b6" name="action" value="monde2d">🎮 MONDE 2.5D</button><button class="b2" name="action" value="scanner">📡 3. Top 10</button>
-        <button class="b3" name="action" value="simu">🤖 4. Bot 6m</button><button class="b3" name="action" value="portefeuille">💼 5. Diversifié</button><button class="b5" name="action" value="alerte">🚨 6. Alerte</button>
-        <button class="b0" name="action" value="journal">📜 7. Journal</button><button class="b0" name="action" value="express">⚡ 8. Express</button><button class="b0" name="action" value="academie">🎓 9. Académie</button>
-        <button class="b0" name="action" value="regles">⚖️ 10. Règles</button><button class="b0" name="action" value="reset_wl">🗑️ 11. Reset</button><button class="b0" name="action" value="etat">👤 Profil/Biens</button></div>
-        <div class="g3" style="margin-top:8px;border-top:1px solid #30363d;padding-top:8px"><button class="b3" name="action" value="travailler">💼 Travailler</button><button class="b1" name="action" value="acheter">🟢 Acheter</button><button class="b4" name="action" value="vendre">🔴 Vendre</button>
-        <input type="text" name="code" placeholder="Code bien"><button class="b2" name="action" value="bien">🏠 Acheter Bien</button></div></form></div>
-        <div class="card"><pre>{sortie}</pre></div></body></html>"""
-        self.send_response(200)
-        self.send_header("Content-type", "text/html; charset=utf-8")
-        self.end_headers()
+        u = urllib.parse.urlparse(self.path)
+        q = urllib.parse.parse_qs(u.query)
+        wl = charger_wl()
+        sym = q.get("sym", [wl[0][0] if wl else "TTE.PA"])[0].strip().upper()
+
+        if u.path == "/chart.png":
+            png = generer_png_6m(sym)
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(png)
+            return
+
+        prix_txt, var_txt, col_v = "N/A", "", "#8b949e"
         try:
-            self.wfile.write(html.encode("utf-8"))
-        except BrokenPipeError:
+            hist = yf.Ticker(sym).history(period="5d")
+            if len(hist) >= 2:
+                p0, p1 = float(hist["Close"].iloc[-2]), float(hist["Close"].iloc[-1])
+                pct = ((p1 - p0) / p0) * 100.0
+                prix_txt = f"{p1:,.2f}"
+                var_txt = f"{pct:+.2f} %"
+                col_v = "#3fb950" if pct >= 0 else "#f85149"
+        except Exception:
             pass
 
-socketserver.TCPServer.allow_reuse_address = True
-with socketserver.TCPServer(("0.0.0.0", 0), MobileHandler) as httpd:
-    port_libre = list(httpd.server_address).pop(1)
-    print(f"\n📱 APP MOBILE COMPLÈTE PRÊTE : http://{get_ip()}:{port_libre}\n")
-    httpd.serve_forever()
+        opts = "".join(f'<option value="{s}" {"selected" if s==sym else ""}>{s} — {n}</option>' for s, n in wl)
+        html = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labo Finance Mobile</title>
+<style>
+body{{background:#0d1117;color:#c9d1d9;font-family:sans-serif;margin:0;padding:16px}}
+.card{{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:16px;margin-bottom:14px}}
+select,input,button{{width:100%;padding:12px;margin-top:8px;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#fff;font-size:16px;box-sizing:border-box}}
+button{{background:#238636;border:none;font-weight:bold;cursor:pointer}}
+img{{width:100%;border-radius:10px;margin-top:10px;border:1px solid #30363d}}
+</style></head><body>
+<div class="card"><h2 style="margin:0 0 8px">📊 Labo Finance Mobile</h2>
+<form method="get"><select name="sym" onchange="this.form.submit()">{opts}</select>
+<input name="sym" placeholder="Ou tape un symbole (ex: BTC-USD, ERA.PA)...">
+<button type="submit">📈 Afficher Cours & Graphique 6 Mois</button></form></div>
+<div class="card"><div style="font-size:14px;color:#8b949e">Valeur sélectionnée : <b>{sym}</b></div>
+<div style="font-size:30px;font-weight:bold;margin:6px 0">{prix_txt} <span style="font-size:18px;color:{col_v}">({var_txt})</span></div>
+<img src="/chart.png?sym={urllib.parse.quote(sym)}" alt="Graphique 6 mois"></div>
+</body></html>"""
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(html.encode("utf-8"))
+
+if __name__ == "__main__":
+    port = 8505
+    while port < 8520:
+        try:
+            srv = HTTPServer(("0.0.0.0", port), MobileHandler)
+            break
+        except OSError:
+            port += 1
+    url = f"http://{ip_locale()}:{port}"
+    print(f"\n📱 LABO FINANCE MOBILE ACTIF SUR : {url}\n")
+    try:
+        import qrcode
+        qr = qrcode.QRCode(border=1)
+        qr.add_data(url)
+        qr.print_ascii(invert=True)
+    except Exception:
+        print("(Astuce : installe 'python3-qrcode' pour afficher le QR Code dans le terminal)")
+    srv.serve_forever()

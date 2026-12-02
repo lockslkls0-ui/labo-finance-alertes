@@ -88,7 +88,7 @@ func lancer_http(mode, s = ""):
 		sym_courant = "TTE.PA"
 	out.text = "Analyse temps reel (6 mois) de " + sym_courant + "..."
 	if OS.get_name() == "Android":
-		http.request("https://://yahoo.com" + sym_courant + "?interval=1d&range=6mo", ["User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)"])
+		http.request("https://://://yahoo.com" + sym_courant + "?interval=1d&range=6mo", ["User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)"])
 	else:
 		var res = []
 		OS.execute("python3", ["/home/user/labo_finance/modules/prix_direct.py", sym_courant], true, res)
