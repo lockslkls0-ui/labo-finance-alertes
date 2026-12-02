@@ -2,9 +2,7 @@
 import os, io, json, socket, urllib.parse
 from http.server import HTTPServer, BaseHTTPRequestHandler
 import yfinance as yf
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WL_PATH = os.path.join(ROOT, "donnees", "watchlist.json")
@@ -25,6 +23,9 @@ def charger_wl():
     return [["TTE.PA", "TotalEnergies"], ["ERA.PA", "Eramet (Nickel NC)"], ["AAPL", "Apple"]]
 
 def generer_png_6m(sym):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
     df = yf.Ticker(sym).history(period="6mo")
     fig, ax = plt.subplots(figsize=(7, 3.4), dpi=120)
     fig.patch.set_facecolor("#0d1117")
